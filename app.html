@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dream Garage</title>
+
+  <!-- ===== CSS: how the app looks ===== -->
+  <style>
+    body {
+      margin: 0;
+      background-color: #f4f4f4;
+      color: #222222;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      background-color: #222222;
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #ff4d4d;
+    }
+
+    header a {
+      color: #ffffff;
+    }
+
+    .budget-bar {
+      background-color: #ffffff;
+      padding: 16px 24px;
+      border-bottom: 1px solid #dddddd;
+    }
+
+    .budget-bar input {
+      width: 100%;
+      accent-color: #b00000;
+    }
+
+    .budget-amount {
+      font-size: 24px;
+      font-weight: bold;
+      color: #b00000;
+    }
+
+    .layout {
+      display: flex;
+      gap: 24px;
+      padding: 24px;
+      align-items: flex-start;
+    }
+
+    .showroom {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img, .no-photo {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .no-photo {
+      background-color: #dddddd;
+      color: #555555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .tag {
+      align-self: flex-start;
+      background-color: #222222;
+      color: #ffffff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .card h3 {
+      margin: 4px 0;
+    }
+
+    .price {
+      color: #b00000;
+      font-weight: bold;
+    }
+
+    button {
+      margin-top: auto;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background-color: #b00000;
+      color: #ffffff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #8a0000;
+    }
+
+    button:disabled {
+      background-color: #bbbbbb;
+      cursor: not-allowed;
+    }
+
+    .garage {
+      width: 300px;
+      background-color: #ffffff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 16px;
+    }
+
+    .garage h2 {
+      margin-top: 0;
+    }
+
+    .slot {
+      border: 2px dashed #cccccc;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      min-height: 24px;
+      color: #888888;
+    }
+
+    .slot.filled {
+      border: 2px solid #222222;
+      color: #222222;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .remove {
+      margin: 0;
+      padding: 4px 10px;
+      background-color: #555555;
+    }
+
+    .totals p {
+      margin: 6px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .warning {
+      color: #b00000;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #666666;
+      padding-bottom: 24px;
+    }
+
+    .rating {
+      background-color: #222222;
+      color: #ffffff;
+      text-align: center;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 6px;
+    }
+
+    /* On small screens, stack the garage under the showroom */
+    @media (max-width: 800px) {
+      .layout {
+        flex-direction: column-reverse;
+      }
+      .garage {
+        width: auto;
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HTML: what is on the screen ===== -->
+  <header>
+    <h1>Dream Garage</h1>
+    <a href="scratch.html">&larr; Back to Sports Cars</a>
+  </header>
+
+  <div class="budget-bar">
+    <label for="budget">Set your budget:</label>
+    <span class="budget-amount" id="budgetText"></span>
+    <input type="range" id="budget" min="50000" max="10000000" step="50000" value="500000">
+  </div>
+
+  <div class="layout">
+    <div class="showroom" id="showroom"></div>
+
+    <div class="garage">
+      <h2>My Garage</h2>
+      <div id="slots"></div>
+      <div class="totals">
+        <p><span>Spent:</span> <span id="spent"></span></p>
+        <p><span>Left:</span> <span id="left"></span></p>
+        <p><span>Total horsepower:</span> <span id="hp"></span></p>
+      </div>
+      <p class="warning" id="warning"></p>
+      <p class="rating" id="rating"></p>
+    </div>
+  </div>
+
+  <footer>Prices are approximate and for fun only.</footer>
+
+  <!-- ===== JavaScript: what happens when you click ===== -->
+  <script>
+    // 1. The car list. Each car is one { ... } with its details.
+    const cars = [
+      { name: "Mazda MX-5 Miata", type: "JDM", price: 30000, hp: 181, img: "images/cars/miata.jpg" },
+      { name: "Toyota Supra MK4", type: "JDM", price: 80000, hp: 320, img: "images/cars/supra.jpg" },
+      { name: "Nissan Skyline GT-R R34", type: "JDM", price: 250000, hp: 276, img: "images/cars/gtr.jpg" },
+      { name: "Ford Mustang GT", type: "Sports", price: 45000, hp: 480, img: "images/cars/mustang.jpg" },
+      { name: "Chevrolet Corvette", type: "Sports", price: 70000, hp: 490, img: "images/cars/corvette.jpg" },
+      { name: "Porsche 911", type: "Sports", price: 125000, hp: 388, img: "images/cars/911.jpg" },
+      { name: "Lamborghini Countach", type: "Sports", price: 700000, hp: 375, img: "images/countach.jpg" },
+      { name: "Ferrari F40", type: "Hypercar", price: 3000000, hp: 471, img: "images/f40.jpg" },
+      { name: "McLaren P1", type: "Hypercar", price: 1500000, hp: 903, img: "images/cars/p1.jpg" },
+      { name: "Koenigsegg Jesko", type: "Hypercar", price: 3000000, hp: 1600, img: "images/jesko.jpg" },
+      { name: "Jeep Wrangler Rubicon", type: "Truck / Off-road", price: 50000, hp: 285, img: "images/cars/wrangler.jpg" },
+      { name: "Ford F-150 Raptor", type: "Truck / Off-road", price: 80000, hp: 450, img: "images/cars/raptor.jpg" },
+      { name: "Ram 1500 TRX", type: "Truck / Off-road", price: 95000, hp: 702, img: "images/cars/trx.jpg" }
+    ];
+
+    const GARAGE_SIZE = 3;
+    let garage = [];   // the cars the user has added
+    const slider = document.getElementById("budget");
+
+    // Turns 30000 into "$30,000"
+    function money(amount) {
+      return "$" + amount.toLocaleString();
+    }
+
+    function totalSpent() {
+      let sum = 0;
+      for (const car of garage) {
+        sum = sum + car.price;
+      }
+      return sum;
+    }
+
+    // 2. Draw the showroom cards
+    function drawShowroom() {
+      const budget = Number(slider.value);
+      const left = budget - totalSpent();
+      let html = "";
+
+      cars.forEach(function (car, index) {
+        let buttonText = "Add to garage";
+        let disabled = "";
+
+        if (garage.includes(car)) {
+          buttonText = "In your garage";
+          disabled = "disabled";
+        } else if (garage.length >= GARAGE_SIZE) {
+          buttonText = "Garage full";
+          disabled = "disabled";
+        } else if (car.price > left) {
+          buttonText = "Over budget";
+          disabled = "disabled";
+        }
+
+        html += `
+          <div class="card">
+            <img src="${car.img}" alt="${car.name}"
+                 onerror="this.outerHTML='<div class=no-photo>Photo coming soon</div>'">
+            <div class="card-body">
+              <span class="tag">${car.type}</span>
+              <h3>${car.name}</h3>
+              <span class="price">${money(car.price)}</span>
+              <span>${car.hp} hp</span>
+              <button ${disabled} onclick="addCar(${index})">${buttonText}</button>
+            </div>
+          </div>`;
+      });
+
+      document.getElementById("showroom").innerHTML = html;
+    }
+
+    // 3. Draw the garage on the right
+    function drawGarage() {
+      const budget = Number(slider.value);
+      const spent = totalSpent();
+      let html = "";
+      let horsepower = 0;
+
+      for (let i = 0; i < GARAGE_SIZE; i++) {
+        const car = garage[i];
+        if (car) {
+          horsepower = horsepower + car.hp;
+          html += `<div class="slot filled">
+                     <span>${car.name}</span>
+                     <button class="remove" onclick="removeCar(${i})">X</button>
+                   </div>`;
+        } else {
+          html += `<div class="slot">Empty spot ${i + 1}</div>`;
+        }
+      }
+
+      document.getElementById("slots").innerHTML = html;
+      document.getElementById("spent").textContent = money(spent);
+      document.getElementById("left").textContent = money(budget - spent);
+      document.getElementById("hp").textContent = horsepower.toLocaleString();
+      document.getElementById("budgetText").textContent = money(budget);
+
+      // If they lowered the slider after picking cars, warn them
+      if (spent > budget) {
+        document.getElementById("warning").textContent =
+          "Over budget by " + money(spent - budget) + "! Remove a car or raise your budget.";
+      } else {
+        document.getElementById("warning").textContent = "";
+      }
+      document.getElementById("rating").textContent = getRating();
+    }
+
+        // Decide the garage rating. Checked top to bottom; first match wins.
+    function getRating() {
+      if (garage.length < GARAGE_SIZE) {
+        return "Fill all 3 spots to see your rating!";
+      }
+
+      // has("F40") asks: is there a car with "F40" in its name in the garage?
+      function has(word) {
+        return garage.some(function (car) {
+          return car.name.includes(word);
+        });
+      }
+
+      // countType("JDM") counts how many garage cars are that type
+      function countType(type) {
+        return garage.filter(function (car) {
+          return car.type === type;
+        }).length;
+      }
+
+      if (has("Jesko") && has("P1") && has("F40")) {
+        return "🏆 Hypercar Collector";
+      }
+      if (has("Countach") && has("F40") && (has("Supra") || has("GT-R"))) {
+        return "🕰️ Oldie";
+      }
+      if (countType("JDM") === 3) {
+        return "🇯🇵 JDM Legend";
+      }
+      if (countType("Truck / Off-road") === 3) {
+        return "🛻 Off-Road Crew";
+      }
+      return "🎲 Mixed Bag";
+    }
+
+    // 4. What the buttons do
+    function addCar(index) {
+      garage.push(cars[index]);
+      updateAll();
+    }
+
+    function removeCar(slotNumber) {
+      garage.splice(slotNumber, 1);
+      updateAll();
+    }
+
+    function updateAll() {
+      drawShowroom();
+      drawGarage();
+    }
+
+    // 5. Redraw whenever the slider moves, and once at the start
+    slider.addEventListener("input", updateAll);
+    updateAll();
+  </script>
+</body>
+</html>
